@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qatar ICV Pre-Assessment & Expense Splitter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F4F2;--panel:#fff;--ink:#141413;--mute:#6b6b66;--line:#d9d9d4;--ok:#0F5132;--gap:#991B1B;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 28px 14px;border-bottom:2px solid var(--ink);gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:600;letter-spacing:-.01em}
+h1 small{display:block;font:500 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 28px 60px;display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px}
+.panel h2{margin:0 0 12px;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;font:13px var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line);padding:7px 8px;border-radius:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{text-align:right}
+button{font:500 12px var(--mono);background:var(--ink);color:#fff;border:1px solid var(--ink);padding:7px 12px;cursor:pointer;border-radius:0}
+button.ghost{background:#fff;color:var(--ink)}
+button.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:4px;font-size:11px}
+button:hover{opacity:.85}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink)}
+.seg button{flex:1;background:#fff;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:8px 6px;font-size:11.5px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.tw{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px;background:#EDEDEA;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:3px;border-bottom:1px solid var(--line)}
+td input,td select{border-color:transparent;background:transparent;padding:6px 5px}
+td input:hover,td select:hover{border-color:var(--line)}
+td.el{padding:0 8px;text-align:right;font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+tfoot td{font:600 12px var(--mono);padding:8px;background:#EDEDEA;border-top:1px solid var(--ink)}
+.badge{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;color:#fff}
+.badge.ok{background:var(--ok)}.badge.gap{background:var(--gap)}
+.big{font:500 40px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);gap:10px}
+.kv span:first-child{color:var(--mute)}
+.bar{height:8px;background:#E6E6E2;position:relative;margin:8px 0 4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
+.bar.gap i{background:var(--gap)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.chk{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer;margin:0;text-transform:none;font:13px var(--sans);color:var(--ink);letter-spacing:0}
+.chk input{width:auto}
+.chk em{margin-left:auto;font:12px var(--mono);font-style:normal;color:var(--mute)}
+.note{font-size:11.5px;color:var(--mute);margin:8px 0 0}
+.up{color:var(--ok);font-weight:600}.dn{color:var(--gap);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(20,20,19,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.open{display:flex}
+.modal .box{background:#fff;max-width:520px;width:100%;padding:24px;border-top:3px solid var(--ink)}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal li{margin-bottom:8px}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:16mm}
+ body{background:#fff}
+ .wrap,header,.modal{display:none!important}
+ #print{display:block;font:11px/1.4 var(--sans)}
+ #print h1{font-size:18px;border-bottom:2px solid #000;padding-bottom:6px}
+ #print table{min-width:0;margin:8px 0 12px}
+ #print th,#print td{border:1px solid #999;padding:4px 6px;font-size:10px;background:none}
+ #print th{background:#eee}
+ .sig{display:flex;gap:20px;margin-top:26px}
+ .sig div{flex:1;border:1px solid #000;height:90px;padding:6px;font:10px var(--mono);text-transform:uppercase}
+ .pb{display:inline-block;border:1px solid #000;padding:1px 6px;font:bold 10px var(--mono)}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1><small>State of Qatar · In-Country Value</small>ICV Pre-Assessment &amp; Expense Splitter</h1>
+ <div class="row"><span class="mono" style="font-size:11px;color:var(--mute)">100% client-side · no uploads</span>
+ <button class="ghost" onclick="M(1)">Company Setup</button></div>
+</header>
+
+<div class="wrap">
+<section class="panel">
+ <h2>01 · Company Profile &amp; AFS Control Panel</h2>
+ <div class="fields">
+  <div><label>Company Name (EN)</label><input id="nameEn" value="Al Wakrah Gulf Contracting W.L.L."></div>
+  <div><label>Company Name (AR)</label><input id="nameAr" dir="rtl" value="الوكرة الخليج للمقاولات ذ.م.م"></div>
+  <div><label>CR No.</label><input id="cr" class="mono" value="104582"></div>
+  <div><label>Fiscal Year End</label><input id="fye" type="date" class="mono" value="2026-12-31"></div>
+  <div><label>Total Expenses per Audited FS (QAR)</label><input id="afs" class="num" inputmode="decimal" value="9,800,000.00"></div>
+ </div>
+ <div style="margin-top:14px"><label>Company Status</label>
+  <div class="seg" id="status"></div>
+  <p class="note" id="statusNote"></p></div>
+</section>
+
+<section class="panel">
+ <h2>02 · Vendor Ledger / Trial Balance
+  <span class="row">
+   <input type="file" id="file" accept=".csv,text/csv" hidden>
+   <button class="ghost" onclick="file.click()">Import CSV</button>
+   <button class="ghost" onclick="tpl()">CSV template</button>
+   <button onclick="addRow()">+ Row</button></span></h2>
+ <div class="tw"><table>
+  <thead><tr><th>Vendor Name</th><th>Category</th><th>Invoice / Contract Ref</th><th style="text-align:right">Total Cost (QAR)</th><th style="text-align:right">Local Content %</th><th style="text-align:right">Eligible (QAR)</th><th>Reportable (GTA)</th><th></th></tr></thead>
+  <tbody id="tb"></tbody>
+  <tfoot><tr><td colspan="3">TOTAL</td><td class="num" id="fCost"></td><td></td><td class="num" id="fEl"></td><td class="mono" id="fRep"></td><td></td></tr></tfoot>
+ </table></div>
+ <p class="note">CSV columns: Vendor, Category, Ref, Cost, LocalPct, Reportable. Parsed in-browser only. Cells recalc in integer dirhams.</p>
+</section>
+
+<div class="grid2">
+ <section class="panel">
+  <h2>03 · Live ICV Readiness Engine <span id="cBadge"></span></h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr;gap:20px">
+   <div>
+    <label>Coverage Check (min 80%)</label>
+    <div class="big" id="cov"></div>
+    <div class="bar" id="covBar"><i></i><b style="left:80%"></b></div>
+    <div class="kv"><span>Categorized</span><span class="mono" id="catAmt"></span></div>
+    <div class="kv"><span>AFS total</span><span class="mono" id="afsAmt"></span></div>
+    <div class="kv"><span>Uncategorized gap</span><span class="mono" id="gapAmt"></span></div>
+   </div>
+   <div>
+    <label>Indicative ICV Score</label>
+    <div class="big" id="tot"></div>
+    <div class="kv"><span>Base score</span><span class="mono" id="base"></span></div>
+    <div class="kv"><span>Strategic bonus</span><span class="mono" id="bon"></span></div>
+    <div class="kv"><span>Eligible local cost</span><span class="mono" id="elAmt"></span></div>
+    <div class="kv"><span>Reportable contracts</span><span class="mono" id="repAmt"></span></div>
+   </div>
+  </div>
+  <p class="note" id="engNote"></p>
+ </section>
+
+ <section class="panel">
+  <h2>Strategic Bonus Checklist <span class="mono" id="bonTag"></span></h2>
+  <div id="bonusList"></div>
+  <p class="note">+3.00% per behavior, capped at +15.00%. Indicative weights; certifier determines final credit.</p>
+ </section>
+</div>
+
+<section class="panel">
+ <h2>What-If Simulator · Shift Direct Foreign Import → Local Qatari Vendor</h2>
+ <div class="fields">
+  <div><label>Amount to shift (QAR)</label><input id="wiAmt" class="num" value="500,000.00"></div>
+  <div><label>Local content % of new vendor</label><input id="wiPct" class="num" value="100"></div>
+  <div><label>Available Direct Foreign Import</label><div class="mono" id="wiAvail" style="padding:8px 0"></div></div>
+ </div>
+ <div class="fields" style="margin-top:14px" id="wiOut"></div>
+</section>
+
+<section class="panel">
+ <h2>04 · Exports</h2>
+ <div class="row"><button onclick="exportCsv()">Export Certifier CSV</button><button class="ghost" onclick="window.print()">Print Executive Summary (A4)</button></div>
+</section>
+</div>
+
+<div id="print"></div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)M(0)">
+ <div class="box">
+  <h3>Company Setup</h3>
+  <p style="color:var(--mute);margin-top:0">Branded configuration, available in a managed deployment of this tool:</p>
+  <ul>
+   <li><b>Custom cost categories</b> — map your chart of accounts to certifier categories.</li>
+   <li><b>Saved multi-year history</b> — compare ICV readiness across fiscal years.</li>
+   <li><b>Auditor-ready pack formatting</b> — letterhead, logo and annexure layout for submission packs.</li>
+  </ul>
+  <p class="note">This standalone file stores nothing; all data stays in your browser session.</p>
+  <button onclick="M(0)">Close</button>
+ </div>
+</div>
+
+<script>
+const CATS=['Local Qatari Vendor','Direct Foreign Import','Local Payroll','Qatarization Payroll','Local Fixed Asset Depreciation','Training / R&D'];
+const STATUSES={'Standard':'Score computed from ledger local content.','Established <2 Years':'Newly established entity: coverage and history may be assessed differently by the certifier. Score shown is ledger-based.','Micro/Small Blanket 30%':'Blanket 30% base score shown in place of ledger score (indicative; confirm eligibility with certifier).','Manufacturer ICV+':'Manufacturer track: ICV+ uplift rules apply at certification. Score shown is ledger-based.'};
+const BONUS=['Productivity Automation','Capability Building','Investment Growth','Qatarization','Exports','R&D','Sustainability'];
+const BPT=3,BCAP=15;
+let status='Standard',bonus=BONUS.map(()=>false);
+let rows=[
+ ['Doha Ready-Mix & Concrete Co.',CATS[0],'PO-2026-0114',1850000,95,'Yes'],
+ ['Hamad Steel Fabrication',CATS[0],'PO-2026-0131',1240000,80,'Yes'],
+ ['Rotterdam Marine Equipment BV',CATS[1],'IMP-2026-0042',1620000,0,'No'],
+ ['Shenzhen Cabling Supply Ltd',CATS[1],'IMP-2026-0057',780000,0,'No'],
+ ['Site Staff Payroll (Doha)',CATS[2],'PAY-FY26',1900000,100,'No'],
+ ['Qatari Nationals Payroll',CATS[3],'PAY-QAT-FY26',640000,100,'No'],
+ ['Plant & Equipment Depreciation',CATS[4],'FA-DEP-FY26',410000,100,'No'],
+ ['Qatar Skills Academy Training',CATS[5],'TRN-2026-009',220000,100,'No']
+].map(r=>({v:r[0],c:r[1],ref:r[2],cost:r[3],pct:r[4],rep:r[5]}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=s=>{const n=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const C=v=>Math.round(v*100);                       // QAR → integer dirhams
+const Q=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const PC=(a,b)=>b?Math.round(a/b*10000)/100:0;      // ratio → % (2dp)
+const pf=x=>x.toFixed(2)+'%';
+const elig=r=>Math.round(C(r.cost)*clampP(r.pct)/100);
+const clampP=p=>Math.min(100,Math.max(0,P(p)));
+function M(o){$('modal').classList.toggle('open',!!o)}
+
+function renderStatus(){
+ $('status').innerHTML=Object.keys(STATUSES).map(s=>`<button class="${s===status?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+ $('status').querySelectorAll('button').forEach(b=>b.onclick=()=>{status=b.dataset.s;renderStatus();calc()});
+ $('statusNote').textContent=STATUSES[status];
+}
+function renderBonus(){
+ $('bonusList').innerHTML=BONUS.map((b,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${bonus[i]?'checked':''}>${b}<em>+${BPT.toFixed(2)}%</em></label>`).join('');
+ $('bonusList').querySelectorAll('input').forEach(c=>c.onchange=()=>{bonus[c.dataset.i]=c.checked;calc()});
+}
+function renderTable(){
+ $('tb').innerHTML=rows.map((r,i)=>`<tr>
+ <td><input data-i="${i}" data-k="v" value="${esc(r.v)}"></td>
+ <td><select data-i="${i}" data-k="c">${CATS.map(c=>`<option ${c===r.c?'selected':''}>${esc(c)}</option>`).join('')}</select></td>
+ <td><input class="mono" data-i="${i}" data-k="ref" value="${esc(r.ref)}"></td>
+ <td><input class="num" data-i="${i}" data-k="cost" value="${esc(Q(C(r.cost)))}"></td>
+ <td><input class="num" data-i="${i}" data-k="pct" value="${clampP(r.pct)}"></td>
+ <td class="el" id="e${i}">${Q(elig(r))}</td>
+ <td><select data-i="${i}" data-k="rep"><option ${r.rep==='Yes'?'selected':''}>Yes</option><option ${r.rep!=='Yes'?'selected':''}>No</option></select></td>
+ <td><button class="link" onclick="rows.splice(${i},1);renderTable();calc()">remove</button></td></tr>`).join('');
+ $('tb').querySelectorAll('[data-k]').forEach(el=>{
+  const h=()=>{const r=rows[el.dataset.i],k=el.dataset.k;
+   r[k]=(k==='cost')?P(el.value):(k==='pct')?clampP(el.value):el.value;
+   $('e'+el.dataset.i).textContent=Q(elig(r));calc()};
+  el.addEventListener('input',h);
+  if(el.dataset.k==='cost')el.addEventListener('blur',()=>el.value=Q(C(rows[el.dataset.i].cost)));
+  if(el.dataset.k==='pct')el.addEventListener('blur',()=>el.value=rows[el.dataset.i].pct);
+ });
+}
+function addRow(){rows.push({v:'',c:CATS[0],ref:'',cost:0,pct:100,rep:'No'});renderTable();calc();}
+
+let S={};
+function calc(){
+ const afs=C(P($('afs').value));
+ const cat=rows.reduce((a,r)=>a+C(r.cost),0);
+ const el=rows.reduce((a,r)=>a+elig(r),0);
+ const rep=rows.filter(r=>r.rep==='Yes');
+ const repAmt=rep.reduce((a,r)=>a+C(r.cost),0);
+ const cov=afs?cat/afs*100:0, covOk=cov>=80;
+ const base=status==='Micro/Small Blanket 30%'?30:PC(el,cat);
+ const nb=bonus.filter(Boolean).length, bon=Math.min(BCAP,nb*BPT);
+ const tot=base+bon;
+ S={afs,cat,el,repAmt,nRep:rep.length,cov,covOk,base,bon,tot};
+ $('fCost').textContent=Q(cat);$('fEl').textContent=Q(el);$('fRep').textContent=rep.length+' · '+Q(repAmt);
+ $('cov').textContent=pf(cov);$('cov').style.color=covOk?'var(--ok)':'var(--gap)';
+ const bar=$('covBar');bar.className='bar'+(covOk?'':' gap');bar.firstChild.style.width=Math.min(100,cov)+'%';
+ $('cBadge').innerHTML=`<span class="badge ${covOk?'ok':'gap'}">${covOk?'Compliant ≥ 80%':'Gap &lt; 80%'}</span>`;
+ $('catAmt').textContent=Q(cat);$('afsAmt').textContent=Q(afs);
+ $('gapAmt').textContent=Q(Math.max(0,afs-cat));
+ $('tot').textContent=pf(tot);$('base').textContent=pf(base);$('bon').textContent='+'+pf(bon);
+ $('elAmt').textContent=Q(el);$('repAmt').textContent=rep.length+' · '+Q(repAmt);
+ $('bonTag').textContent=`${nb}/7 · +${pf(bon)}`;
+ $('engNote').textContent=covOk?'Ledger coverage meets the 80% threshold of audited expenses.':`Categorize a further ${Q(Math.max(0,Math.ceil(afs*0.8)-cat))} QAR to reach 80% coverage.`;
+ whatIf();
+}
+function whatIf(){
+ const fr=rows.filter(r=>r.c===CATS[1]);
+ const avail=fr.reduce((a,r)=>a+C(r.cost),0);
+ $('wiAvail').textContent=Q(avail)+' QAR';
+ let mv=Math.min(C(P($('wiAmt').value)),avail);if(mv<0)mv=0;
+ const np=clampP($('wiPct').value);
+ // moved cost leaves foreign rows pro-rata (weighted eligible), enters local vendor at np%
+ const fEl=fr.reduce((a,r)=>a+elig(r),0);
+ const removed=avail?Math.round(fEl*mv/avail):0;
+ const added=Math.round(mv*np/100);
+ const nEl=S.el-removed+added;
+ const nBase=status==='Micro/Small Blanket 30%'?30:PC(nEl,S.cat);
+ const nTot=nBase+S.bon, jump=nTot-S.tot;
+ const cell=(l,v,cls)=>`<div><label>${l}</label><div class="mono ${cls||''}" style="font-size:20px">${v}</div></div>`;
+ $('wiOut').innerHTML=cell('Amount shifted',Q(mv))+cell('Eligible local cost',Q(S.el)+' → '+Q(nEl))+cell('Score before → after',pf(S.tot)+' → '+pf(nTot))+cell('Score jump',(jump>=0?'+':'')+pf(jump).replace('%','')+' pp',jump>0?'up':jump<0?'dn':'');
+ S.wi={mv,nEl,nTot,jump};
+}
+['afs','nameEn','nameAr','cr','fye'].forEach(id=>$(id).addEventListener('input',calc));
+$('afs').addEventListener('blur',()=>$('afs').value=Q(C(P($('afs').value))));
+['wiAmt','wiPct'].forEach(id=>$(id).addEventListener('input',whatIf));
+
+/* CSV */
+function parseCSV(t){const out=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.some(x=>x.trim()))out.push(r);r=[]}
+  else f+=c}
+ r.push(f);if(r.some(x=>x.trim()))out.push(r);return out}
+const matchCat=s=>{s=String(s).trim().toLowerCase();return CATS.find(c=>c.toLowerCase()===s)||CATS.find(c=>s&&(c.toLowerCase().includes(s)||s.includes(c.toLowerCase().split(' ')[0])&&s.split(' ')[1]===c.toLowerCase().split(' ')[1]))||CATS[0]};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{const d=parseCSV(rd.result);if(d.length<2){alert('No data rows found.');return}
+  const h=d[0].map(x=>x.trim().toLowerCase());
+  const ix=(...k)=>h.findIndex(x=>k.some(y=>x.includes(y)));
+  const iv=ix('vendor','name','account'),ic=ix('categ'),ir=ix('ref','invoice','contract'),ik=ix('cost','amount','total','balance'),ip=ix('local','%','pct'),ip2=ix('report','gta');
+  rows=d.slice(1).map(r=>({v:r[iv<0?0:iv]||'',c:matchCat(r[ic]),ref:r[ir]||'',cost:P(r[ik<0?3:ik]),pct:ip<0?100:clampP(r[ip]),rep:/^y/i.test((r[ip2]||'').trim())?'Yes':'No'}));
+  renderTable();calc();e.target.value=''};
+ rd.readAsText(f)};
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+function tpl(){dl('icv_ledger_template.csv','Vendor,Category,Ref,Cost,LocalPct,Reportable\n"Example Vendor W.L.L.","Local Qatari Vendor","INV-001",100000.00,90,No\n','text/csv')}
+function exportCsv(){
+ const L=[];
+ L.push(['ICV PRE-ASSESSMENT — CERTIFIER PRE-REVIEW'].map(q).join(','));
+ L.push(['Company (EN)',$('nameEn').value].map(q).join(','));
+ L.push(['Company (AR)',$('nameAr').value].map(q).join(','));
+ L.push(['CR No.',$('cr').value].map(q).join(','));
+ L.push(['Fiscal Year End',$('fye').value].map(q).join(','));
+ L.push(['Company Status',status].map(q).join(','));
+ L.push(['AFS Total Expenses (QAR)',(S.afs/100).toFixed(2)].map(q).join(','));
+ L.push(['Categorized Expenses (QAR)',(S.cat/100).toFixed(2)].map(q).join(','));
+ L.push(['Coverage %',S.cov.toFixed(2)].map(q).join(','));
+ L.push(['Eligible Local Cost (QAR)',(S.el/100).toFixed(2)].map(q).join(','));
+ L.push(['Base ICV %',S.base.toFixed(2)].map(q).join(','));
+ L.push(['Bonus % (cap 15)',S.bon.toFixed(2)].map(q).join(','));
+ L.push(['Indicative ICV %',S.tot.toFixed(2)].map(q).join(','));
+ L.push(['Bonus behaviors',BONUS.filter((b,i)=>bonus[i]).join('; ')||'None'].map(q).join(','));
+ L.push('');
+ L.push(['Vendor','Category','Ref','Total Cost (QAR)','Local Content %','Eligible Local Cost (QAR)','Reportable Contract'].map(q).join(','));
+ rows.forEach(r=>L.push([q(r.v),q(r.c),q(r.ref),(C(r.cost)/100).toFixed(2),clampP(r.pct).toFixed(2),(elig(r)/100).toFixed(2),r.rep].join(',')));
+ L.push(['TOTAL','','',(S.cat/100).toFixed(2),'',(S.el/100).toFixed(2),S.nRep+' reportable'].map(q).join(','));
+ dl('ICV_PreReview_'+($('cr').value||'CR')+'_'+$('fye').value+'.csv','\uFEFF'+L.join('\r\n'),'text/csv;charset=utf-8');
+}
+/* print sheet */
+function buildPrint(){
+ const byCat=CATS.map(c=>{const rs=rows.filter(r=>r.c===c);return[c,rs.reduce((a,r)=>a+C(r.cost),0),rs.reduce((a,r)=>a+elig(r),0)]});
+ const rep=rows.filter(r=>r.rep==='Yes');
+ $('print').innerHTML=`<h1>Executive ICV Readiness Summary</h1>
+ <table><tr><th>Company</th><td>${esc($('nameEn').value)}<br><span dir="rtl">${esc($('nameAr').value)}</span></td><th>CR No.</th><td class="mono">${esc($('cr').value)}</td></tr>
+ <tr><th>Fiscal Year End</th><td class="mono">${esc($('fye').value)}</td><th>Status</th><td>${esc(status)}</td></tr></table>
+ <table><tr><th>Indicative ICV Score</th><td class="mono"><b>${pf(S.tot)}</b> (base ${pf(S.base)} + bonus ${pf(S.bon)})</td></tr>
+ <tr><th>Coverage vs AFS</th><td class="mono">${pf(S.cov)} — ${Q(S.cat)} of ${Q(S.afs)} QAR <span class="pb">${S.covOk?'COMPLIANT':'GAP'}</span></td></tr>
+ <tr><th>Eligible Local Cost</th><td class="mono">${Q(S.el)} QAR</td></tr>
+ <tr><th>Bonus Behaviors</th><td>${BONUS.filter((b,i)=>bonus[i]).join(', ')||'None selected'}</td></tr></table>
+ <table><tr><th>Category</th><th>Total Cost (QAR)</th><th>Eligible (QAR)</th></tr>
+ ${byCat.map(c=>`<tr><td>${esc(c[0])}</td><td class="mono" style="text-align:right">${Q(c[1])}</td><td class="mono" style="text-align:right">${Q(c[2])}</td></tr>`).join('')}</table>
+ <p><b>Reportable contracts (GTA notification):</b> ${rep.length} · ${Q(S.repAmt)} QAR${rep.length?'<br>'+rep.map(r=>esc(r.ref||r.v)).join('; '):''}</p>
+ <p style="font-size:9.5px">Indicative pre-assessment only, based on management-provided data. Final ICV score is determined by an approved certifier.</p>
+ <div class="sig"><div>Authorized signatory / name &amp; title</div><div>Date</div><div>Company stamp</div></div>`;
+}
+window.addEventListener('beforeprint',buildPrint);
+renderStatus();renderBonus();renderTable();calc();
+</script>
+</body>
+</html>
